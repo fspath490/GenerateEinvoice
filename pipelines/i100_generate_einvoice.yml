@@ -1,0 +1,56 @@
+parameters:
+  - name: deploy_environment
+    displayName: "Desired environment to deploy"
+    type: string
+    values:
+        - devtst
+        - uat
+        - prd
+        - sup
+        - tst
+    default: 'devtst'
+
+trigger:
+  - none
+
+pool:
+  vmImage: windows-latest
+
+variables:
+  - template: i100_generate_einvoice_config.yml
+    parameters:
+      deploy_environment: ${{ parameters.deploy_environment }}
+  - ${{ if in( parameters.deploy_environment, 'devtst') }}:
+      - group: Azure-DevTest
+  - ${{ if in( parameters.deploy_environment, 'sup', 'tst','uat') }}:
+      - group: Azure-Acceptance
+  - ${{ if eq( parameters.deploy_environment, 'prd') }}:
+      - group: Azure-Prod
+  - name: overrideParameter
+    value: '-environment ${{parameters.deploy_environment}}'
+  - name: templateFilePart1
+    value: './INT083-DocumentRouting/Templates/Bicep/rg-cil-int083-env-01.bicep'   
+
+stages:
+     
+# Download & Deploy Bicep templates
+  - template: ../../CIL/Pipelines/template-deploy-bicep-file.yml
+    parameters:
+        stageName: ${{ variables.BicepPart1_deployStageName }}
+        azureServiceConnection: $(azureServiceConnection)
+        resourceGroup: ${{variables.azureResourceGroupName}}
+        location: $(azureLocation)
+        templateFile: ${{variables.templateFilePart1}}
+        overrideParameters: ${{variables.overrideParameter}}
+
+# Build / publish / deploy SariaDocumentRouting MailService Functions (requires FunctionApp)
+  - template: ../../CIL/Pipelines/template-build-publish-deploy-flexConsumption.yml
+    parameters:
+        stageName: ${{ variables.SariaDocumentRoutingMailService_buildStageName }}
+        dependsOn: ['${{ variables.BicepPart1_deployStageName}}']
+        stageDisplayName: ${{ variables.SariaDocumentRoutingMailService_buildStageDisplayName }}
+        azureServiceConnection: $(azureServiceConnection)
+        webAppName: ${{ variables.SariaDocumentRoutingMailService_webAppName }}
+        solutionBaseName: ${{ variables.SariaDocumentRoutingMailService_solutionBaseName }}
+        buildSolution: ${{ variables.SariaDocumentRoutingMailService_buildSolution }}
+        restoreSolution: ${{ variables.SariaDocumentRoutingMailService_restoreSolution }}

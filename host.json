@@ -1,0 +1,15 @@
+{
+  "version": "2.0",
+  "logging": {
+    "applicationInsights": {
+      "samplingSettings": {
+        "isEnabled": true
+      }
+    },
+    "logLevel": {
+      "Default": "Warning",
+      "GenerateEinvoice.Functions": "Information",
+      "GenerateEinvoice.Handlers": "Information"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+parameters:
+  - name: deploy_environment
+    displayName: "Desired environment to deploy"
+    type: string
+
+variables:  
+  # Azure
+  azureResourceGroupName: 'rg-cil-int083-${{parameters.deploy_environment}}-01'
+
+  # Build / publish common variables
+  publishArtifactName: 'allTemplates'
+  devOpsenvironment: 'Azure-${{ parameters.deploy_environment}}'
+  approvalStageName: 'approval'
+  approvalStageDisplayName: 'Approval'
+
+  # Build / publish 'SariaDocumentRouting MailService' Functions 
+  SariaDocumentRoutingMailService_buildStageName: 'b_p_functionapp_SariaDocumentRoutingMailService_${{ parameters.deploy_environment}}'
+  SariaDocumentRoutingMailService_buildStageDisplayName: 'Build and publish Functions SariaDocumentRouting MailService ${{ parameters.deploy_environment}}'
+  SariaDocumentRoutingMailService_buildSolution: './INT083-DocumentRouting/MailService/MailService.csproj'
+  SariaDocumentRoutingMailService_restoreSolution: './INT083-DocumentRouting/INT083-DocumentRouting.sln'
+  SariaDocumentRoutingMailService_solutionBaseName: 'MailService'
+  SariaDocumentRoutingMailService_webAppName: 'func-cil-int083-mailservice-${{ parameters.deploy_environment}}-01'  
+  BicepPart1_deployStageName: 'Deploy_basic_resources_${{parameters.deploy_environment}}'
